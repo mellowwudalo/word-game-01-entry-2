@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhyme Rush — a word game about hearing the rhyme</title>
+<style>
+  :root {
+    --ink: #f4efe4; --dim: #b8b2a2; --bg: #14161f; --panel: #1e2230;
+    --line: #343a4e; --accent: #ffd166; --good: #58d68d; --bad: #ff6b6b;
+    --warn: #ffb454; --chip: #2a3042;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink);
+    font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+  body { display: flex; justify-content: center; }
+  #app { width: min(880px, 100%); padding: 18px 22px 28px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    border-bottom: 2px solid var(--line); padding-bottom: 10px; }
+  h1 { margin: 0; font-size: 30px; letter-spacing: 2px; color: var(--accent); }
+  h1 small { display: block; font-size: 13px; letter-spacing: 1px; color: var(--dim);
+    font-weight: 400; margin-top: 2px; }
+  #hud { display: flex; gap: 10px; }
+  .stat { background: var(--chip); border: 1px solid var(--line); border-radius: 10px;
+    padding: 6px 12px; text-align: center; min-width: 74px; }
+  .stat b { display: block; font-size: 20px; }
+  .stat span { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+  #strikes b { color: var(--bad); }
+  #target-box { text-align: center; padding: 26px 0 8px; }
+  #target-label { color: var(--dim); letter-spacing: 2px; font-size: 13px; text-transform: uppercase; }
+  #target-word { font-size: 64px; font-weight: 800; letter-spacing: 6px; margin: 6px 0 2px; }
+  #target-hint { color: var(--dim); font-size: 15px; }
+  #target-hint b { color: var(--accent); }
+  #round-line { text-align: center; color: var(--dim); font-size: 14px; margin: 4px 0 0; }
+  #tries { text-align: center; margin-top: 10px; font-size: 14px; color: var(--dim); }
+  #tries .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent); margin: 0 3px; }
+  #tries .dot.spent { background: var(--line); }
+  #guess-row { display: flex; gap: 10px; margin: 22px auto 0; max-width: 560px; }
+  #guess { flex: 1; font-size: 22px; padding: 12px 14px; border-radius: 10px;
+    border: 2px solid var(--line); background: var(--panel); color: var(--ink);
+    text-transform: uppercase; letter-spacing: 2px; outline: none; }
+  #guess:focus { border-color: var(--accent); }
+  button { font: inherit; cursor: pointer; border-radius: 10px; border: none;
+    padding: 12px 18px; font-weight: 700; }
+  #submit-btn { background: var(--accent); color: #1a1a1a; font-size: 18px; }
+  #submit-btn:hover { filter: brightness(1.08); }
+  .ghost { background: var(--chip); color: var(--ink); border: 1px solid var(--line);
+    font-size: 14px; padding: 9px 14px; }
+  #feedback { max-width: 560px; margin: 16px auto 0; min-height: 54px; border-radius: 10px;
+    padding: 12px 16px; font-size: 17px; line-height: 1.45; text-align: center;
+    background: var(--panel); border: 1px solid var(--line); }
+  #feedback.hit { background: #123524; border-color: var(--good); color: #c8f5d8; }
+  #feedback.miss { background: #3a2a10; border-color: var(--warn); color: #ffe1b0; }
+  #feedback.bad { background: #3a1717; border-color: var(--bad); color: #ffc9c9; }
+  #feedback.idle { color: var(--dim); }
+  #history { max-width: 560px; margin: 14px auto 0; }
+  #history h2 { font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--dim); margin: 0 0 8px; }
+  #history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  #history-list li { background: var(--chip); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 10px; font-size: 15px; letter-spacing: 1px; }
+  #history-list li.hit { border-color: var(--good); color: var(--good); }
+  #history-list li.miss { border-color: var(--warn); color: var(--warn); }
+  #history-list li.bad { border-color: var(--bad); color: var(--bad); }
+  #history-list li .pts { color: var(--accent); font-weight: 700; }
+  #foot { max-width: 560px; margin: 18px auto 0; text-align: center; color: var(--dim); font-size: 13px; }
+  #foot button { margin: 0 4px; }
+  /* overlays */
+  .overlay { position: fixed; inset: 0; background: rgba(10, 12, 18, 0.88);
+    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .overlay[hidden] { display: none; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    max-width: 620px; width: 100%; padding: 26px 30px; }
+  .card h2 { margin: 0 0 6px; font-size: 26px; color: var(--accent); }
+  .card h3 { margin: 18px 0 6px; font-size: 15px; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--dim); }
+  .card p, .card li { font-size: 16px; line-height: 1.55; }
+  .card ul { margin: 4px 0; padding-left: 22px; }
+  .card .twist { background: #2c2410; border: 1px solid var(--accent); border-radius: 10px;
+    padding: 12px 16px; margin-top: 14px; }
+  .card .twist b { color: var(--accent); }
+  .card .actions { margin-top: 22px; display: flex; gap: 10px; justify-content: flex-end; }
+  .card .actions .primary { background: var(--accent); color: #1a1a1a; }
+  #end-score { font-size: 54px; font-weight: 800; color: var(--accent); margin: 4px 0; }
+  #end-stats { font-size: 16px; line-height: 1.7; }
+  #end-stats b { color: var(--ink); }
+  #end-found { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  #end-found span { background: var(--chip); border: 1px solid var(--good); color: var(--good);
+    border-radius: 8px; padding: 5px 10px; font-size: 14px; letter-spacing: 1px; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>RHYME RUSH<small>hear the family &middot; type the rhyme</small></h1>
+    <div id="hud">
+      <div class="stat"><b id="hud-score">0</b><span>Score</span></div>
+      <div class="stat"><b id="hud-streak">0</b><span>Streak</span></div>
+      <div class="stat" id="strikes"><b id="hud-strikes">0 / 3</b><span>Strikes</span></div>
+    </div>
+  </header>
+
+  <div id="target-box">
+    <div id="target-label">Rhyme with</div>
+    <div id="target-word">NIGHT</div>
+    <div id="target-hint">Target <b id="target-num">1</b> of 8 &middot; family <b id="target-family">&ndash;IGHT</b></div>
+    <p id="round-line">Type a real English word that rhymes with it.</p>
+    <div id="tries" aria-label="tries left"></div>
+  </div>
+
+  <div id="guess-row">
+    <input id="guess" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+      maxlength="20" placeholder="type a rhyme&hellip;" aria-label="Your rhyming word">
+    <button id="submit-btn" type="button">Rhyme!</button>
+  </div>
+
+  <div id="feedback" class="idle" role="status">Your first rhyme is free &mdash; make it count.</div>
+
+  <div id="history">
+    <h2>Guesses this round</h2>
+    <ul id="history-list"></ul>
+  </div>
+
+  <div id="foot">
+    <button class="ghost" id="howto-btn" type="button">How to play (H)</button>
+    <button class="ghost" id="restart-btn" type="button">Restart round (R)</button>
+    <div>Enter submits &middot; Esc closes panels</div>
+  </div>
+</div>
+
+<div class="overlay" id="howto" hidden>
+  <div class="card" role="dialog" aria-label="How to play">
+    <h2>How to play</h2>
+    <h3>The goal</h3>
+    <p>Eight target words, one after another. For each target, type a real English word that
+      <b>rhymes</b> with it. Score for every rhyme you find, then see your total at the end.</p>
+    <h3>Controls</h3>
+    <ul>
+      <li>Type your word, press <b>Enter</b> or click <b>Rhyme!</b> to submit it.</li>
+      <li><b>H</b> opens this panel, <b>R</b> restarts the round, <b>Esc</b> closes panels.</li>
+      <li>Three tries per target. Three strikes in a round end it early.</li>
+    </ul>
+    <h3>Scoring</h3>
+    <ul>
+      <li>Each rhyme scores its <b>word length</b> in points, plus <b>+2 per streak step</b>
+        for consecutive hits.</li>
+      <li>A real word that does not rhyme costs a strike. A word outside the dictionary
+        costs a strike too &mdash; spell it right.</li>
+      <li>The target word itself and a rhyme you already found do not score again.</li>
+    </ul>
+    <div class="twist"><b>The twist:</b> every target belongs to a rhyme family
+      (&ndash;IGHT, &ndash;AY, &ndash;OON&hellip;). A word only scores when it lands in the
+      <b>same family</b> &mdash; so you are not guessing words, you are hearing the family
+      hiding inside the target.</div>
+    <div class="actions">
+      <button class="primary" id="howto-close" type="button">Got it &mdash; play!</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="end" hidden>
+  <div class="card" role="dialog" aria-label="Round over">
+    <h2 id="end-title">Round over!</h2>
+    <div id="end-score">0</div>
+    <div id="end-stats"></div>
+    <div id="end-found"></div>
+    <div class="actions">
+      <button class="ghost" id="end-howto" type="button">How to play</button>
+      <button class="primary" id="end-again" type="button">Play again (R)</button>
+    </div>
+  </div>
+</div>
+
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
