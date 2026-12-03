@@ -1,0 +1,49 @@
+# Rhyme Rush rhyme families. One family per line: `-SUFFIX: word word …`.
+# Every word here is also a legal guess: the loader merges family words into
+# the dictionary. A guess rhymes with the target exactly when both words
+# share one family below.
+-IGHT: light night flight bright right tight sight might height fight kite white write bite site quite delight tonight upright
+-AY: day play say way stay may hay jay lay pay ray bay clay gray pray sway tray away today replay display
+-OON: moon soon noon spoon balloon cartoon afternoon cocoon typhoon monsoon prune tune
+-ALL: ball call fall hall wall tall small crawl install recall overall snowfall eyeball
+-AIR: air fair hair chair pair stair bear wear tear share care dare rare flare square aware prepare
+-AKE: make take cake lake fake sake wake bake snake brake shake awake mistake earthquake rattlesnake
+-AME: name game same fame came flame frame shame blame tame claim aim
+-AN: man can ran plan fan ban van pan than scan clan span began japan
+-AR: car star far bar jar scar guitar radar bazaar cigar avatar
+-AT: cat hat bat fat rat sat mat flat chat brat combat format
+-EAM: dream team beam cream stream scream steam gleam seam scheme theme
+-EAT: eat heat meat seat beat neat wheat cheat treat repeat defeat
+-ELL: bell sell tell well fell smell spell shell dwell excel farewell
+-END: end send bend friend lend trend spend blend attend weekend
+-EST: best test nest rest west chest guest quest crest invest contest
+-ICE: ice rice price nice slice twice spice device advice entice
+-ICK: kick pick sick tick trick brick click stick quick lick flick picnic
+-IN: in win pin sin thin grin spin chin skin twin begin within
+-ING: sing king ring wing thing bring spring sting swing string morning evening
+-IP: lip tip sip ship chip slip trip flip grip drip equip
+-IT: it bit hit sit fit kit lit pit wit split admit permit
+-OCK: rock lock clock block sock shock knock flock stock unlock
+-OG: dog log fog hog jog blog frog catalog dialogue
+-OWN: own down town brown crown clown gown frown drown known shown blown grown thrown
+-OP: top hop stop pop shop crop drop flop laptop desktop
+-ORE: more store core shore before bore wore door floor explore
+-OT: hot pot dot lot not got shot spot robot forgot cannot
+-OUT: out shout about doubt trout sprout throughout without
+-OW: low show blow snow grow flow slow glow throw window rainbow
+-OY: boy toy joy enjoy annoy deploy destroy employ
+-UCK: duck luck truck stuck buck tuck chuck struck unstuck
+-UG: bug hug rug tug plug shrug mug drug snug
+-UMP: jump bump pump lump dump stump trumpet plump
+-UN: sun fun run gun bun nun spun begun outrun
+-USH: bush push rush crush brush hush blush
+-EED: need feed seed speed indeed agreed succeed bleed freed
+-EEP: deep keep sleep sheep sweep steep cheap asleep
+-EEL: feel heel wheel deal meal real seal steal reveal
+-AIL: fail sail mail nail tail trail detail avail email
+-AIN: rain train main pain gain brain chain plain spain again explain
+-EAR: ear near dear fear hear clear year gear spear appear
+-OLD: old cold gold hold sold told bold fold scold behold
+-AND: and band hand land sand stand grand brand demand understand
+-ANK: bank thank rank blank frank plank tank shrank
+-AP: cap map tap nap gap lap clap trap snap wrap overlap
