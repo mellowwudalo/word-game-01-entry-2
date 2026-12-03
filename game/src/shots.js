@@ -3,12 +3,16 @@
 // every time, so a re-taken screenshot matches the last one.
 //
 // - howto: a fresh round with the how-to-play panel open.
-// - play: mid-round — one rhyme already scored, one real word that missed,
-//   and the next rhyme typed in the box waiting to be sent.
+// - play: mid-round on the third target — one rhyme already scored, one
+//   real word that missed, one non-word, and the next rhyme typed in the
+//   box waiting to be sent.
 // - end: a whole round played out with real rhymes, on the results screen.
 
 /** A word from another family, guaranteed in the dictionary and in no family. */
 const MISS_WORD = 'zebra';
+
+/** A made-up string, guaranteed outside the dictionary. */
+const NOT_A_WORD = 'zzxq';
 
 /** First rhyme in a family that is not the target itself. */
 function anotherRhyme(family, targetWord) {
@@ -30,14 +34,21 @@ export function applyShot(game, renderer, shot, seed) {
     return;
   }
   if (shot === 'play') {
-    const target = game.currentTarget();
-    const rhyme = anotherRhyme(target.family, target.word);
-    game.submit(rhyme);
-    const second = game.submit(MISS_WORD);
-    renderer.draw(game.snapshot(), second);
+    // Target 1: one clean rhyme.
+    let target = game.currentTarget();
+    game.submit(anotherRhyme(target.family, target.word));
+    // Target 2: a real word that does not rhyme, then a rhyme.
+    target = game.currentTarget();
+    game.submit(MISS_WORD);
+    game.submit(anotherRhyme(target.family, target.word));
+    // Target 3: a non-word, so the fresh feedback names the miss; the
+    // guess box holds a real rhyme for this target, ready to send.
+    // History now holds four rows: hit, no-rhyme, hit, not-a-word.
+    target = game.currentTarget();
+    const miss = game.submit(NOT_A_WORD);
+    renderer.draw(game.snapshot(), miss);
     const guessBox = document.getElementById('guess');
-    const other = target.family.words.find((w) => w !== target.word && w !== rhyme) ?? rhyme;
-    guessBox.value = other.toUpperCase();
+    guessBox.value = anotherRhyme(target.family, target.word).toUpperCase();
     return;
   }
   if (shot === 'end') {
